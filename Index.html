@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IMEI Check</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-5">
+  <div class="max-w-md mx-auto bg-white p-6 rounded shadow">
+    <h2 class="text-xl font-bold mb-4">Apple API Query (Direct)</h2>
+    
+    <input type="text" id="apiSn" placeholder="SN / IMEI" class="w-full border p-2 mb-2 rounded">
+    <select id="serviceId" class="w-full border p-2 mb-4 rounded">
+      <option value="1">ID 1: Apple Basic Info ($0.06)</option>
+      <option value="18">ID 18: Apple Find My Status ($0.01)</option>
+    </select>
+    
+    <button onclick="runApi()" class="w-full bg-blue-600 text-white p-3 rounded font-bold">Query Result</button>
+    <pre id="apiResult" class="mt-4 p-3 bg-gray-900 text-green-400 text-xs overflow-auto rounded hidden"></pre>
+  </div>
+
+  <script>
+    async function runApi() {
+      const apiKey = 'Mohd40G50AAQvo3gRiyJgfRLchuZv3AOdHNNGY5P39351700'; // Your Key
+      const device = document.getElementById('apiSn').value;
+      const serviceId = document.getElementById('serviceId').value;
+      const resDiv = document.getElementById('apiResult');
+
+      resDiv.classList.remove('hidden');
+      resDiv.innerText = 'Querying...';
+
+      try {
+        const response = await fetch('https://imeicheck.net/api/check-imei', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-KEY': apiKey // Sending in header as required
+          },
+          body: JSON.stringify({ device: device, serviceId: parseInt(serviceId) })
+        });
+
+        const data = await response.json();
+        resDiv.innerText = JSON.stringify(data, null, 2);
+      } catch (err) {
+        resDiv.innerText = 'Error: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
